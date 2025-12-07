@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model CourseStudent {
+  courseId  Int      @map("course_id") @db.UnsignedTinyInt
+  studentId Int      @map("student_id") @db.UnsignedTinyInt
+  grade     Float
+  course    Courses  @relation(fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "course_student_courses_id_fk")
+  student   Students @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "course_student_students_id_fk")
+
+  @@id([courseId, studentId])
+  @@index([courseId], map: "idx_fk_course_id")
+  @@index([studentId], map: "idx_fk_student_id")
+  @@map("course_student")
+}
+
+model Courses {
+  id             Int             @id @unique @default(autoincrement()) @db.UnsignedTinyInt
+  subjectId      Int             @map("subject_id")
+  year           Int             @db.Year
+  courseStudents CourseStudent[]
+
+  @@index([subjectId], map: "idx_fk_subject_id")
+  @@map("courses")
+}
+
+model Students {
+  id             Int             @id @unique @default(autoincrement()) @db.UnsignedTinyInt
+  name           String          @db.VarChar(40)
+  courseStudents CourseStudent[]
+
+  @@map("students")
+}
+
+model Subject {
+  id          Int    @id @unique @default(autoincrement()) @db.UnsignedTinyInt
+  subjectCode String @unique @map("subject_code") @db.Char(6)
+  title       String @db.VarChar(40)
+  credit      Float  @default(3)
+
+  @@map("subjects")
+}
